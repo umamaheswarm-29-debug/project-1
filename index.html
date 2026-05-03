@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <style>
+        body { background-color: #121212; color: #FFFFFF; font-family: Arial, sans-serif; padding: 20px; }
+        .container { max-width: 800px; margin: auto; }
+        
+        /* Input and Button Styling */
+        input, select { background-color: #1f1f1f; color: #FFFFFF; border: 1px solid #444444; padding: 10px; border-radius: 5px; width: 100%; box-sizing: border-box; }
+        button { background-color: #1f1f1f; color: #FFFFFF; border: 1px solid #3eb8d4; padding: 10px 20px; cursor: pointer; border-radius: 5px; margin-top: 10px; }
+        .reset-btn { background-color: #ff5e5e; border: none; margin-top: 20px; }
+        
+        /* Compact Grid Layout */
+        .input-row, .header-row { 
+            display: grid; 
+            grid-template-columns: 80px 2fr 80px 120px; 
+            gap: 5px; 
+            align-items: center; 
+            margin-bottom: 5px; 
+        }
+        .header-row { font-weight: bold; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>GPA Calculator</h1>
+        <form method="POST">
+            <!-- Subject Count Input -->
+            <input type="number" name="subject_count" placeholder="Number of subjects" value="{{ subject_count if subject_count > 0 else '' }}" style="width: 200px;">
+            <button type="submit">Create Inputs</button>
+
+            {% if subject_count > 0 %}
+                <div class="header-row" style="margin-top: 20px;">
+                    <div>Subject #</div>
+                    <div>Course Name</div>
+                    <div>Credits</div>
+                    <div>Grade</div>
+                </div>
+
+                {% for i in range(subject_count) %}
+                    <div class="input-row">
+                        <div>{{ i + 1 }}</div>
+                        <input type="text" name="course_name[]" placeholder="Subject Name" value="{{ input_data[i].course }}">
+                        <input type="number" name="credits[]" placeholder="1 - 4" value="{{ input_data[i].credit }}">
+                        <select name="grade[]">
+                            {% for g in ["O", "A+", "A", "B+", "C", "P", "F"] %}
+                                <option value="{{ g }}" {% if input_data[i].grade == g %}selected{% endif %}>{{ g }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                {% endfor %}
+                <button type="submit" name="calculate" value="true" style="width: 100%;">Calculate GPA</button>
+            {% endif %}
+
+            {% if cgpa is not none %}
+                <h2>Your GPA: {{ cgpa }}</h2>
+                <button type="submit" name="reset" value="true" class="reset-btn">Start New Calculation</button>
+            {% endif %}
+        </form>
+    </div>
+</body>
+</html>
